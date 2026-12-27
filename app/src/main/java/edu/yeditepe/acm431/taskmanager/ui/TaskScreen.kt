@@ -45,6 +45,12 @@ fun TaskScreen(viewModel: TaskViewModel) {
     )
 }
 
+private fun LazyItemScope.TaskItem(
+    task: edu.yeditepe.acm431.taskmanager.data.Task,
+    onCompletionChange: Any
+) {
+}
+
 /**
  * UI-only screen. Keeping the UI separate from the ViewModel makes it possible
  * to preview the screen in Android Studio with sample data.
@@ -98,17 +104,42 @@ fun TaskScreenContent(
                 uiState.isLoading -> {
                     // TODO Q5-1: Display a CircularProgressIndicator.
                 }
-
-                uiState.tasks.isEmpty() -> {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
+                 val uiState.tasks.isEmpty() -> {
                     // TODO Q5-2: Display a helpful message that there are no tasks.
                 }
-
+                Text(
+                    text = "No tasks available. Add your first task!",
+                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                )
                 else -> {
                     // TODO Q1-1: Display uiState.tasks in a LazyColumn.
                     // Reuse TaskItem for every row.
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(uiState.tasks) { task ->
+                          TaskItem(
+                                task = task,
+                                onCompletionChange = { newCompletionValue ->
+                                    (task.id, newCompletionValue)
+                                }
+                            )
+                        }
+                    }
                     // TODO Q2-2: Pass a callback that calls
                     // onTaskCompletionChange(task.id, newCompletionValue).
+                     val onCompletionChange = { newCompletionValue ->
+                          (task.id, newCompletionValue)
+                    }
+                    }
+
                 }
+
+
             }
         }
     }

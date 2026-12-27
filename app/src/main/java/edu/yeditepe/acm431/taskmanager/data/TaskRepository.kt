@@ -31,7 +31,9 @@ class TaskRepository {
         // Hint: use _tasks.asStateFlow().
         return flowOf(initialTasks)
     }
-
+    fun observeTasks(): Flow<List<Task>> {
+        return _tasks.asStateFlow()
+    }
     /**
      * Q3 – Add a task to the in-memory collection.
      */
@@ -40,12 +42,29 @@ class TaskRepository {
         // Suggested description: "No description provided."
         // Do not replace the entire existing list.
     }
+    suspend fun addTask(title: String) {
+        val newTask = Task(
+            id = (_tasks.value.maxOfOrNull { it.id } ?: 0) + 1,
+            title = title,
+            description = "No description provided."
+        )
 
+        _tasks.value = _tasks.value + newTask
+    }
     /**
      * Q3 – Change the completion status of the task with the given id.
      */
     suspend fun updateTaskCompletion(taskId: Int, isCompleted: Boolean) {
         // TODO Q3-2: Update only the task whose id matches taskId.
         // Keep all other task properties and list entries unchanged.
+    }
+}
+suspend fun updateTaskCompletion(taskId: Int, isCompleted: Boolean) {
+    _tasks.value = _tasks.value.map { task ->
+        if (task.id == taskId) {
+            task.copy(isCompleted = isCompleted)
+        } else {
+            task
+        }
     }
 }
